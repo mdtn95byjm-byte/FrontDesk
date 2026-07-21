@@ -71,6 +71,8 @@ export interface Business {
   trial_ends_at: Date | string | null;
   subscription_status: SubscriptionStatus;
   subscription_tier: SubscriptionTier | null;
+  postcode: string | null;
+  payment_method: string | null;
   created_at: Date;
   updated_at: Date;
 }

@@ -98,11 +98,16 @@ function DashboardLayout() {
   const trialEnd = business?.trial_ends_at
     ? new Date(business.trial_ends_at)
     : null;
+  const isActiveCash =
+    business?.subscription_status === "active" &&
+    business?.payment_method === "cash";
   const trialActive =
+    !isActiveCash &&
     business?.subscription_status === "trialing" &&
     trialEnd &&
     trialEnd > now;
   const trialExpired =
+    !isActiveCash &&
     business?.subscription_status === "trialing" &&
     trialEnd &&
     trialEnd <= now;
@@ -255,6 +260,16 @@ function DashboardLayout() {
                 >
                   Subscribe to continue →
                 </Link>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {isActiveCash && (
+          <div className="border-b border-green-200 bg-green-50 px-4 py-3">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-medium text-green-800">
+                ✅ Active — Cash Payment
               </p>
             </div>
           </div>
