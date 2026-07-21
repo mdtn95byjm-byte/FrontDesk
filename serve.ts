@@ -9,7 +9,7 @@
 // with an already-running server. Every sandbox user has passwordless sudo, so
 // the takeover works across user boundaries.
 import handler from "./dist/server/server.js";
-import { whatsappWebhookHandler } from "./src/lib/whatsapp-webhook.ts";
+import { twilioWebhookHandler } from "./src/lib/twilio-webhook.ts";
 
 // Pinned, NOT read from the environment. The published preview URL
 // (<label>.<PUBLIC_SITE_DOMAIN>) is reverse-proxied to 0.0.0.0:3000 inside the
@@ -42,8 +42,8 @@ for (let attempt = 1; ; attempt++) {
       hostname: HOST,
       async fetch(req) {
         const { pathname } = new URL(req.url);
-        if (pathname.startsWith("/api/whatsapp")) {
-          return whatsappWebhookHandler(req);
+        if (pathname === "/api/whatsapp" || pathname === "/api/twilio") {
+          return twilioWebhookHandler(req);
         }
         if (pathname !== "/") {
           const file = Bun.file(CLIENT_DIR + pathname);

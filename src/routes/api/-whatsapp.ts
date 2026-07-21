@@ -14,7 +14,7 @@
 import { createAPIFileRoute } from "@tanstack/react-start/api";
 import { generateReply } from "~/lib/ai";
 import { getSystemPrompt } from "~/lib/prompts";
-import { sendMessage } from "~/lib/whatsapp";
+import { sendMessage } from "~/lib/twilio";
 
 // ===========================================================================
 // TYPES
