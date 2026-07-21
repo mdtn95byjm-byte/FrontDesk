@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS businesses (
   trial_ends_at TIMESTAMPTZ,
   subscription_status TEXT DEFAULT 'trialing',
   subscription_tier TEXT,
+  postcode     TEXT,
+  payment_method TEXT,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );

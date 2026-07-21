@@ -135,6 +135,7 @@ function OnboardingWizard() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [email, setEmail] = useState("");
+  const [postcode, setPostcode] = useState("");
 
   // Step 2 — Services
   const [services, setServices] = useState<ServiceDraft[]>([
@@ -171,6 +172,9 @@ function OnboardingWizard() {
     }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       errs.email = "Enter a valid email address";
+    }
+    if (postcode.trim() && !/^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i.test(postcode.trim())) {
+      errs.postcode = "Enter a valid UK postcode (e.g. WV2 2HH)";
     }
     setStep1Errors(errs);
     return Object.keys(errs).length === 0;
@@ -278,6 +282,7 @@ function OnboardingWizard() {
           phone_number: phoneNumber.trim() || null,
           whatsapp_number: whatsappNumber.trim() || null,
           email: email.trim() || null,
+          postcode: postcode.trim() || null,
           business_hours: businessHours as Record<string, unknown>,
           timezone,
           clerkUserId: userId,
@@ -392,6 +397,8 @@ function OnboardingWizard() {
               setWhatsappNumber={setWhatsappNumber}
               email={email}
               setEmail={setEmail}
+              postcode={postcode}
+              setPostcode={setPostcode}
               errors={step1Errors}
             />
           )}
@@ -484,6 +491,8 @@ function Step1BusinessDetails({
   setWhatsappNumber,
   email,
   setEmail,
+  postcode,
+  setPostcode,
   errors,
 }: {
   name: string;
@@ -498,6 +507,8 @@ function Step1BusinessDetails({
   setWhatsappNumber: (v: string) => void;
   email: string;
   setEmail: (v: string) => void;
+  postcode: string;
+  setPostcode: (v: string) => void;
   errors: Record<string, string>;
 }) {
   return (
@@ -656,6 +667,30 @@ function Step1BusinessDetails({
           />
           {errors.email && (
             <p className="mt-1 text-xs text-red-600">{errors.email}</p>
+          )}
+        </div>
+
+        {/* Postcode */}
+        <div>
+          <label
+            htmlFor="onb-postcode"
+            className="block text-sm font-medium text-slate-700"
+          >
+            Postcode <span className="text-slate-400">(optional)</span>
+          </label>
+          <input
+            id="onb-postcode"
+            type="text"
+            value={postcode}
+            onChange={(e) => setPostcode(e.target.value.toUpperCase())}
+            className={`mt-1 block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+              errors.postcode ? "border-red-300 bg-red-50" : "border-slate-300"
+            }`}
+            placeholder="e.g. WV2 2HH"
+            maxLength={8}
+          />
+          {errors.postcode && (
+            <p className="mt-1 text-xs text-red-600">{errors.postcode}</p>
           )}
         </div>
       </div>

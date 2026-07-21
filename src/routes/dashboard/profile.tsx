@@ -92,6 +92,7 @@ function ProfilePage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [email, setEmail] = useState("");
+  const [postcode, setPostcode] = useState("");
   const [timezone, setTimezone] = useState("Europe/London");
   const [businessHours, setBusinessHours] = useState<Record<DayKey, DayHours>>(defaultBusinessHours());
 
@@ -130,6 +131,7 @@ function ProfilePage() {
           setPhoneNumber(biz.phone_number || "");
           setWhatsappNumber(biz.whatsapp_number || "");
           setEmail(biz.email || "");
+          setPostcode(biz.postcode || "");
           setTimezone(biz.timezone || "Europe/London");
 
           if (biz.business_hours && typeof biz.business_hours === "object") {
@@ -195,6 +197,9 @@ function ProfilePage() {
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       errs.email = "Enter a valid email address";
     }
+    if (postcode.trim() && !/^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i.test(postcode.trim())) {
+      errs.postcode = "Enter a valid UK postcode (e.g. WV2 2HH)";
+    }
 
     // at least one day must be enabled
     const anyEnabled = Object.values(businessHours).some((d) => d.enabled);
@@ -239,6 +244,7 @@ function ProfilePage() {
           phone_number: phoneNumber.trim() || null,
           whatsapp_number: whatsappNumber.trim() || null,
           email: email.trim() || null,
+          postcode: postcode.trim() || null,
           business_hours: businessHours as Record<string, unknown>,
           timezone,
           clerkUserId: userId,
@@ -445,6 +451,27 @@ function ProfilePage() {
               />
               {validationErrors.email && (
                 <p className="mt-1 text-xs text-red-600">{validationErrors.email}</p>
+              )}
+            </div>
+
+            {/* Postcode */}
+            <div>
+              <label htmlFor="postcode" className="block text-sm font-medium text-slate-700">
+                Postcode <span className="text-slate-400">(optional)</span>
+              </label>
+              <input
+                id="postcode"
+                type="text"
+                value={postcode}
+                onChange={(e) => setPostcode(e.target.value.toUpperCase())}
+                className={`mt-1 block w-full rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                  validationErrors.postcode ? "border-red-300 bg-red-50" : "border-slate-300"
+                }`}
+                placeholder="e.g. WV2 2HH"
+                maxLength={8}
+              />
+              {validationErrors.postcode && (
+                <p className="mt-1 text-xs text-red-600">{validationErrors.postcode}</p>
               )}
             </div>
           </div>

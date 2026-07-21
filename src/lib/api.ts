@@ -20,6 +20,7 @@ import {
   getServicesForBusiness,
   getServiceById,
 } from "./db-helpers";
+import { isWithin5MilesOfWV22HH } from "./postcode";
 
 // ===========================================================================
 // SHARED HELPERS
@@ -60,6 +61,7 @@ export interface BusinessProfileInput {
   phone_number?: string | null;
   whatsapp_number?: string | null;
   email?: string | null;
+  postcode?: string | null;
   business_hours: Record<string, unknown>;
   timezone: string;
 }
@@ -94,6 +96,7 @@ export const saveBusinessProfile = createServerFn()
             phone_number = ${data.phone_number ?? null},
             whatsapp_number = ${data.whatsapp_number ?? null},
             email = ${data.email ?? null},
+            postcode = ${data.postcode ?? null},
             business_hours = ${JSON.stringify(data.business_hours)},
             timezone = ${data.timezone},
             updated_at = now()
@@ -109,7 +112,7 @@ export const saveBusinessProfile = createServerFn()
 
       const rows = await sql()`
         INSERT INTO businesses (
-          name, vertical, phone_number, whatsapp_number, email,
+          name, vertical, phone_number, whatsapp_number, email, postcode,
           business_hours, timezone, clerk_user_id, trial_ends_at,
           subscription_status
         )
@@ -119,6 +122,7 @@ export const saveBusinessProfile = createServerFn()
           ${data.phone_number ?? null},
           ${data.whatsapp_number ?? null},
           ${data.email ?? null},
+          ${data.postcode ?? null},
           ${JSON.stringify(data.business_hours)},
           ${data.timezone},
           ${data.clerkUserId},
@@ -228,6 +232,72 @@ export const deleteService = createServerFn()
     try {
       await sql()`UPDATE services SET active = false WHERE id = ${data.id}`;
       return { success: true };
+    } catch (e) {
+      if (isNoDbError(e)) return noDbResult();
+      throw e;
+    }
+  });
+
+// ===========================================================================
+// CASH SUBSCRIPTION
+// ===========================================================================
+
+export interface CashSubscriptionResult {
+  success: boolean;
+  message: string;
+}
+
+export const activateCashSubscription = createServerFn()
+  .validator((input: { clerkUserId: string; tier: string }) => input)
+  .handler(async ({ data }): Promise<CashSubscriptionResult | DbError> => {
+    try {
+      // Look up the business
+      const biz = await getBusinessByClerkId(data.clerkUserId);
+      if (!biz) {
+        return { success: false, message: "No business profile found." };
+      }
+
+      // Must have a postcode set
+      if (!biz.postcode) {
+        return {
+          success: false,
+          message:
+            "No postcode set. Add your postcode in Business Profile first.",
+        };
+      }
+
+      // Check distance
+      const withinRange = await isWithin5MilesOfWV22HH(biz.postcode);
+      if (!withinRange) {
+        return {
+          success: false,
+          message:
+            "You're outside our cash payment area (5 miles from WV2 2HH). Please use card payment.",
+        };
+      }
+
+      // Validate tier
+      const validTiers = ["starter", "pro", "business"];
+      if (!validTiers.includes(data.tier)) {
+        return { success: false, message: `Invalid tier: ${data.tier}` };
+      }
+
+      // Activate the subscription
+      await sql()`
+        UPDATE businesses
+        SET
+          subscription_status = 'active',
+          subscription_tier = ${data.tier},
+          payment_method = 'cash',
+          trial_ends_at = NULL
+        WHERE clerk_user_id = ${data.clerkUserId}
+      `;
+
+      return {
+        success: true,
+        message:
+          "We'll collect payment in person. Your account is now active!",
+      };
     } catch (e) {
       if (isNoDbError(e)) return noDbResult();
       throw e;
